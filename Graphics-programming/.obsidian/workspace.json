@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Chapter 1.md",
+                "file": "1.1 Basic raytracing.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Chapter 1"
+              "title": "1.1 Basic raytracing"
             }
           }
         ]
@@ -190,6 +190,9 @@
   },
   "active": "52fb2cfc6edf0cb4",
   "lastOpenFiles": [
-    "Chapter 1.md"
+    "1.2 Light.md",
+    "1.3 Shadows and reflection.md",
+    "1.4 Extending the Raytracer.md",
+    "1.1 Basic raytracing.md"
   ]
 }
