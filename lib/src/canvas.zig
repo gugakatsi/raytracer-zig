@@ -1,4 +1,4 @@
-const Coordinate = @import("./coordinates").Coordinate;
+const Coordinate = @import("./coordinates.zig").Coordinate;
 
 pub const Canvas = struct {
     w: f32 = 0,

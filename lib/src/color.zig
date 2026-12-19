@@ -6,6 +6,13 @@ pub const Color = struct {
     b: u8,
     a: u8,
 
+    pub const white = Color{
+        .r = 255,
+        .g = 255,
+        .b = 255,
+        .a = 255,
+    };
+
     pub fn toRl(self: Color) rl.Color {
         return rl.Color{
             .r = self.r,

@@ -1,9 +1,9 @@
 const rl = @import("raylib");
 
-const c = @import("./color");
+const c = @import("./color.zig");
 
 pub const Draw = struct {
-    pub fn putPixel(x: f32, y: f32, color: c.Color) !void {
+    pub fn putPixel(x: f32, y: f32, color: c.Color) void {
         rl.drawPixelV(.{ .x = x, .y = y }, color.toRl());
     }
 };
