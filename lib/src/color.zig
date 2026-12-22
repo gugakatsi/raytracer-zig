@@ -21,4 +21,20 @@ pub const Color = struct {
             .a = self.a,
         };
     }
+
+    pub fn scale(self: Color, intensity: f32) Color {
+        return .{
+            .r = scaleChannel(self.r, intensity),
+            .g = scaleChannel(self.g, intensity),
+            .b = scaleChannel(self.b, intensity),
+            .a = self.a,
+        };
+    }
 };
+
+fn scaleChannel(channel: u8, intensity: f32) u8 {
+    const value: f32 = @floatFromInt(channel);
+    return @intFromFloat(
+        @min(@max(value * intensity, 0.0), 255.0),
+    );
+}

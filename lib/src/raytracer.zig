@@ -11,56 +11,144 @@ const VecHelper = MathHelper.VectorHelper;
 pub const RayTracer = struct {
     scene: *const Scene.Scene,
 
-    pub fn traceRay(self: *RayTracer, rayOrigin: Coordinate, D: Coordinate, tMin: f32, tMax: f32) cc.Color {
+    pub fn traceRay(
+        self: *RayTracer,
+        rayOrigin: Coordinate,
+        D: Coordinate,
+        tMin: f32,
+        tMax: f32,
+    ) cc.Color {
         var closestT = std.math.inf(f32);
-        var closesSceneObj: ?SceneObj = null;
+        var closestSceneObj: ?SceneObj = null;
+
         for (self.scene.getObjects()) |sceneObj| {
             switch (sceneObj) {
                 .Sphere => |sphereObj| {
-                    const intersection = self.intersectRaySphere(rayOrigin, D, sphereObj);
-                    if (intersection.t1In(tMin, tMax) and intersection.t1 < closestT) {
+                    const intersection = self.intersectRaySphere(
+                        rayOrigin,
+                        D,
+                        sphereObj,
+                    );
+
+                    if (intersection.t1In(tMin, tMax) and
+                        intersection.t1 < closestT)
+                    {
                         closestT = intersection.t1;
-                        closesSceneObj = .{ .Sphere = sphereObj };
+                        closestSceneObj = sceneObj;
                     }
-                    if (intersection.t2In(tMin, tMax) and intersection.t2 < closestT) {
+
+                    if (intersection.t2In(tMin, tMax) and
+                        intersection.t2 < closestT)
+                    {
                         closestT = intersection.t2;
-                        closesSceneObj = .{ .Sphere = sphereObj };
+                        closestSceneObj = sceneObj;
                     }
                 },
             }
         }
-        const obj = closesSceneObj orelse return cc.Color.white;
+
+        // No intersection
+        const obj = closestSceneObj orelse return cc.Color.white;
+
+        // Intersection point
+        const P = VecHelper.addAsVec3(
+            rayOrigin,
+            VecHelper.multVec3ByNum(D, closestT),
+        );
+
         return switch (obj) {
-            .Sphere => |sphereObj| {
-                return sphereObj.color;
+            .Sphere => |sphereObj| blk: {
+                // Surface normal
+                const N = VecHelper.normalizeVec3(
+                    VecHelper.subAsVec3(P, sphereObj.center),
+                );
+
+                const intensity = self.computeLighting(P, N);
+
+                break :blk sphereObj.color.scale(intensity);
             },
         };
     }
 
-    pub fn intersectRaySphere(self: *RayTracer, rayOrigin: Coordinate, D: Coordinate, sphere: Scene.SphereObj) RayIntersection {
+    pub fn computeLighting(
+        self: *RayTracer,
+        P: Coordinate,
+        N: Coordinate,
+    ) f32 {
+        var i: f32 = 0.0;
+
+        for (self.scene.lightObjs.items) |lightObj| {
+            switch (lightObj) {
+                .Ambient => |obj| {
+                    i += obj.intensity;
+                },
+                .Point => |obj| {
+                    const L = VecHelper.subAsVec3(
+                        obj.position,
+                        P,
+                    );
+
+                    i += computeDiffuse(N, L, obj.intensity);
+                },
+                .Dir => |obj| {
+                    i += computeDiffuse(
+                        N,
+                        obj.direction,
+                        obj.intensity,
+                    );
+                },
+            }
+        }
+
+        return i;
+    }
+
+    fn computeDiffuse(
+        N: Coordinate,
+        L: Coordinate,
+        intensity: f32,
+    ) f32 {
+        const nDotL = VecHelper.dotAsVec3(N, L);
+
+        if (nDotL <= 0.0) return 0.0;
+
+        const denominator =
+            VecHelper.lenVec3(N) * VecHelper.lenVec3(L);
+
+        if (denominator == 0.0) return 0.0;
+
+        return intensity * nDotL / denominator;
+    }
+
+    pub fn intersectRaySphere(
+        self: *RayTracer,
+        rayOrigin: Coordinate,
+        D: Coordinate,
+        sphere: Scene.SphereObj,
+    ) RayIntersection {
         _ = self;
+
         const r = sphere.r;
-        const CO = VecHelper.subAsVec3(rayOrigin, sphere.center); // FIXME
+        const CO = VecHelper.subAsVec3(rayOrigin, sphere.center);
 
         const a = VecHelper.dotAsVec3(D, D);
-        const b = 2 * VecHelper.dotAsVec3(CO, D);
+        const b = 2.0 * VecHelper.dotAsVec3(CO, D);
         const c = VecHelper.dotAsVec3(CO, CO) - r * r;
 
-        const discr = b * b - 4 * a * c;
+        const discr = b * b - 4.0 * a * c;
 
-        if (discr < 0) {
+        if (discr < 0.0 or a == 0.0) {
             return .{
                 .t1 = std.math.inf(f32),
                 .t2 = std.math.inf(f32),
             };
         }
 
-        const t1 = (-b + @sqrt(discr)) / (2 * a);
-        const t2 = (-b - @sqrt(discr)) / (2 * a);
+        const sqrtDiscr = @sqrt(discr);
 
         return .{
-            .t1 = t1,
-            .t2 = t2,
+            .t1 = (-b + sqrtDiscr) / (2.0 * a),
+            .t2 = (-b - sqrtDiscr) / (2.0 * a),
         };
     }
 };

@@ -9,6 +9,19 @@ pub fn createDemoScene(
     var scene = Scene.init(allocator);
     errdefer scene.deinit();
 
+    // Lights
+    try scene.addLight(.{ .Ambient = .{
+        .intensity = 0.2,
+    } });
+
+    try scene.addLight(.{ .Point = .{ .intensity = 0.6, .position = .{
+        .x = 2,
+        .y = 1,
+        .z = 0,
+    } } });
+
+    try scene.addLight(.{ .Dir = .{ .intensity = 0.2, .direction = .{ .x = 1, .y = 4, .z = 4 } } });
+
     // Red sphere
     try scene.add(.{
         .Sphere = .{
