@@ -37,6 +37,7 @@ pub fn createDemoScene(
                 .b = 0,
                 .a = 255,
             },
+            .specular = 500.0,
         },
     });
 
@@ -55,6 +56,7 @@ pub fn createDemoScene(
                 .b = 255,
                 .a = 255,
             },
+            .specular = 10.0,
         },
     });
 
@@ -73,6 +75,7 @@ pub fn createDemoScene(
                 .b = 0,
                 .a = 255,
             },
+            .specular = 1000.0,
         },
     });
 

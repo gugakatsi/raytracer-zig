@@ -24,6 +24,13 @@ pub const VectorHelper = struct {
             .z = self.z * inv_len,
         };
     }
+    pub fn negVec3(vec1: Coordinate) Coordinate {
+        return .{
+            .x = -vec1.x,
+            .y = -vec1.y,
+            .z = -vec1.z,
+        };
+    }
 
     pub fn multVec3ByNum(vec1: Coordinate, num: f32) Coordinate {
         return .{

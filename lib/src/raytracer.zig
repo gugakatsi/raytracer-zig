@@ -63,7 +63,7 @@ pub const RayTracer = struct {
                     VecHelper.subAsVec3(P, sphereObj.center),
                 );
 
-                const intensity = self.computeLighting(P, N);
+                const intensity = self.computeLighting(P, N, VecHelper.negVec3(D), sphereObj.specular);
 
                 break :blk sphereObj.color.scale(intensity);
             },
@@ -74,6 +74,8 @@ pub const RayTracer = struct {
         self: *RayTracer,
         P: Coordinate,
         N: Coordinate,
+        V: Coordinate,
+        specular: f32,
     ) f32 {
         var i: f32 = 0.0;
 
@@ -89,18 +91,54 @@ pub const RayTracer = struct {
                     );
 
                     i += computeDiffuse(N, L, obj.intensity);
+                    i += computeSpecular(N, L, V, obj.intensity, specular);
                 },
                 .Dir => |obj| {
-                    i += computeDiffuse(
-                        N,
-                        obj.direction,
-                        obj.intensity,
-                    );
+                    const L = obj.direction;
+
+                    i += computeDiffuse(N, L, obj.intensity);
+                    i += computeSpecular(N, L, V, obj.intensity, specular);
                 },
             }
         }
 
         return i;
+    }
+
+    fn computeSpecular(
+        N: Coordinate,
+        L: Coordinate,
+        V: Coordinate,
+        intensity: f32,
+        specular: f32,
+    ) f32 {
+        if (specular < 0.0) return 0.0;
+
+        const nDotL = VecHelper.dotAsVec3(N, L);
+
+        if (nDotL <= 0.0) return 0.0;
+
+        const R = VecHelper.subAsVec3(
+            VecHelper.multVec3ByNum(N, 2.0 * nDotL),
+            L,
+        );
+
+        const rDotV = VecHelper.dotAsVec3(R, V);
+
+        if (rDotV <= 0.0) return 0.0;
+
+        const denominator =
+            VecHelper.lenVec3(R) * VecHelper.lenVec3(V);
+
+        if (denominator == 0.0) return 0.0;
+
+        const cosTheta = @min(rDotV / denominator, 1.0);
+
+        return intensity * std.math.pow(
+            f32,
+            cosTheta,
+            specular,
+        );
     }
 
     fn computeDiffuse(

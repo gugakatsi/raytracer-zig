@@ -11,6 +11,7 @@ pub const SphereObj = struct {
     color: c.Color,
     center: coords.Coordinate,
     r: f32,
+    specular: f32 = 0.0,
 };
 
 pub const LightSceneObj = union(enum) { Point: PointLight, Ambient: AmbientLight, Dir: DirLight };
