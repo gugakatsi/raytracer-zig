@@ -24,6 +24,7 @@ pub const VectorHelper = struct {
             .z = self.z * inv_len,
         };
     }
+    
     pub fn negVec3(vec1: Coordinate) Coordinate {
         return .{
             .x = -vec1.x,

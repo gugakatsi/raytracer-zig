@@ -22,6 +22,25 @@ pub fn createDemoScene(
 
     try scene.addLight(.{ .Dir = .{ .intensity = 0.2, .direction = .{ .x = 1, .y = 4, .z = 4 } } });
 
+    // floor
+    try scene.add(.{
+        .Sphere = .{
+            .center = .{
+                .x = 0,
+                .y = -5001,
+                .z = 0,
+            },
+            .r = 5000.0,
+            .specular = 1000.0,
+            .color = .{
+                .r = 255,
+                .g = 255,
+                .b = 0,
+                .a = 255,
+            },
+        },
+    });
+
     // Red sphere
     try scene.add(.{
         .Sphere = .{
