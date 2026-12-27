@@ -32,6 +32,7 @@ pub fn createDemoScene(
             },
             .r = 5000.0,
             .specular = 1000.0,
+            .reflective = 0.2,
             .color = .{
                 .r = 255,
                 .g = 255,
@@ -57,6 +58,7 @@ pub fn createDemoScene(
                 .a = 255,
             },
             .specular = 500.0,
+            .reflective = 0.3,
         },
     });
 
@@ -76,6 +78,7 @@ pub fn createDemoScene(
                 .a = 255,
             },
             .specular = 10.0,
+            .reflective = 0.4,
         },
     });
 
@@ -95,6 +98,7 @@ pub fn createDemoScene(
                 .a = 255,
             },
             .specular = 1000.0,
+            .reflective = 0.5,
         },
     });
 

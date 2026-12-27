@@ -12,6 +12,7 @@ pub const SphereObj = struct {
     center: coords.Coordinate,
     r: f32,
     specular: f32 = 0.0,
+    reflective: f32 = 0.0,
 };
 
 pub const LightSceneObj = union(enum) { Point: PointLight, Ambient: AmbientLight, Dir: DirLight };

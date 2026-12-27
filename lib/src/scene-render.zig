@@ -42,7 +42,7 @@ pub const SceneRenderer = struct {
             var y: f32 = -self.canvas.h / 2.0;
             while (y <= self.canvas.h / 2.0) : (y += 1.0) {
                 const D = self.canvas.toViewPort(x, y, self.viewportW, self.viewportH, self.projectionDistance);
-                const color = self.rayTracer.traceRay(rayOrigin, D, 1.0, std.math.inf(f32));
+                const color = self.rayTracer.traceRay(rayOrigin, D, 1.0, std.math.inf(f32), 3);
 
                 const screenX = self.canvas.w / 2.0 + x;
                 const screenY = self.canvas.h / 2.0 - y;

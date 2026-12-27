@@ -12,6 +12,7 @@ pub const RayTracer = struct {
     scene: *const Scene.Scene,
 
     const shadowEpsilon: f32 = 0.001;
+    const reflectionEpsilon: f32 = 0.001;
 
     pub fn traceRay(
         self: *const RayTracer,
@@ -19,6 +20,7 @@ pub const RayTracer = struct {
         D: Coordinate,
         tMin: f32,
         tMax: f32,
+        depth: i32,
     ) cc.Color {
         const hit = self.closestIntersection(
             rayOrigin,
@@ -46,7 +48,7 @@ pub const RayTracer = struct {
                 // View direction
                 const V = VecHelper.negVec3(D);
 
-                // Calculate surface lighting
+                // Local surface lighting
                 const intensity = self.computeLighting(
                     P,
                     N,
@@ -54,9 +56,86 @@ pub const RayTracer = struct {
                     sphereObj.specular,
                 );
 
-                break :blk sphereObj.color.scale(intensity);
+                const localColor = sphereObj.color.scale(intensity);
+
+                // Material reflectivity
+                const r = @min(
+                    @max(sphereObj.reflective, 0.0),
+                    1.0,
+                );
+
+                // Recursion termination
+                if (depth <= 0 or r <= 0.0) {
+                    break :blk localColor;
+                }
+
+                // Reflection direction
+                const R = self.reflectRay(V, N);
+
+                // Trace reflected ray recursively
+                const reflectedColor = self.traceRay(
+                    P,
+                    R,
+                    reflectionEpsilon,
+                    std.math.inf(f32),
+                    depth - 1,
+                );
+
+                // Combine local and reflected colors
+                break :blk blendColors(
+                    localColor,
+                    reflectedColor,
+                    r,
+                );
             },
         };
+    }
+
+    pub fn reflectRay(
+        self: *const RayTracer,
+        R: Coordinate,
+        N: Coordinate,
+    ) Coordinate {
+        _ = self;
+
+        // Reflected direction = 2N(N · R) - R
+        return VecHelper.subAsVec3(
+            VecHelper.multVec3ByNum(
+                N,
+                2.0 * VecHelper.dotAsVec3(N, R),
+            ),
+            R,
+        );
+    }
+
+    fn blendColors(
+        local: cc.Color,
+        reflected: cc.Color,
+        reflective: f32,
+    ) cc.Color {
+        return .{
+            .r = blendChannel(local.r, reflected.r, reflective),
+            .g = blendChannel(local.g, reflected.g, reflective),
+            .b = blendChannel(local.b, reflected.b, reflective),
+            .a = local.a,
+        };
+    }
+
+    fn blendChannel(
+        local: u8,
+        reflected: u8,
+        reflective: f32,
+    ) u8 {
+        const a: f32 = @floatFromInt(local);
+        const b: f32 = @floatFromInt(reflected);
+
+        const value =
+            a * (1.0 - reflective) +
+            b * reflective;
+
+        return @intFromFloat(
+            @min(@max(value, 0.0), 255.0),
+        );
     }
 
     pub fn closestIntersection(
@@ -118,7 +197,6 @@ pub const RayTracer = struct {
                         P,
                     );
 
-                    // Surface faces away from the light
                     if (VecHelper.dotAsVec3(N, L) <= 0.0) {
                         continue;
                     }
@@ -139,7 +217,7 @@ pub const RayTracer = struct {
                         obj.intensity,
                     );
 
-                    i += computeSpecular(
+                    i += self.computeSpecular(
                         N,
                         L,
                         V,
@@ -151,7 +229,6 @@ pub const RayTracer = struct {
                 .Dir => |obj| {
                     const L = obj.direction;
 
-                    // Surface faces away from the light
                     if (VecHelper.dotAsVec3(N, L) <= 0.0) {
                         continue;
                     }
@@ -172,7 +249,7 @@ pub const RayTracer = struct {
                         obj.intensity,
                     );
 
-                    i += computeSpecular(
+                    i += self.computeSpecular(
                         N,
                         L,
                         V,
@@ -222,6 +299,7 @@ pub const RayTracer = struct {
     }
 
     fn computeSpecular(
+        self: *const RayTracer,
         N: Coordinate,
         L: Coordinate,
         V: Coordinate,
@@ -235,14 +313,8 @@ pub const RayTracer = struct {
 
         if (nDotL <= 0.0) return 0.0;
 
-        // Reflection vector: R = 2N(N · L) - L
-        const R = VecHelper.subAsVec3(
-            VecHelper.multVec3ByNum(
-                N,
-                2.0 * nDotL,
-            ),
-            L,
-        );
+        // Reuse the reflection helper
+        const R = self.reflectRay(L, N);
 
         const rDotV = VecHelper.dotAsVec3(R, V);
 
@@ -287,7 +359,6 @@ pub const RayTracer = struct {
 
         const discr = b * b - 4.0 * a * c;
 
-        // No intersection or invalid ray direction
         if (discr < 0.0 or a == 0.0) {
             return .{
                 .t1 = std.math.inf(f32),
@@ -319,8 +390,7 @@ pub const RayIntersection = struct {
         max: f32,
     ) bool {
         return std.math.isFinite(self.t1) and
-            self.t1 >= min and
-            self.t1 <= max;
+            self.t1 >= min and self.t1 <= max;
     }
 
     pub fn t2In(
@@ -329,7 +399,6 @@ pub const RayIntersection = struct {
         max: f32,
     ) bool {
         return std.math.isFinite(self.t2) and
-            self.t2 >= min and
-            self.t2 <= max;
+            self.t2 >= min and self.t2 <= max;
     }
 };
