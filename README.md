@@ -2,7 +2,6 @@
 
 A small, hackish CPU ray tracer written in Zig, with Raylib used for displaying the rendered image.
 
-This is an educational project aimed at exploring the mathematics, geometry, and physics behind computer graphics. The goal was not to build a production-ready rendering engine, but to understand how images can be generated from mathematical descriptions of a scene, without relying on existing rendering abstractions.
 
 ## Features
 
